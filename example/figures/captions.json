@@ -1,0 +1,3 @@
+{
+  "demo_rank_ablation.png": "🟦 <b>Explanation</b>: Green line = validation accuracy; purple bars = trainable parameters (millions) at each LoRA rank r. Accuracy plateaus at r=8–16 while params keep growing — so <b>r=8 is the sweet spot</b> (peak accuracy, smallest adapter). This is the visual version of the ablation table in report 02."
+}
