@@ -50,7 +50,8 @@ jobs:
             --figures-captions example/figures/captions.json \
             --title "Demo — Annotated Report" \
             --out "${{ runner.temp }}/sample_output.html"
-          cmp "${{ runner.temp }}/sample_output.html" example/sample_output.html
+          python -c "import filecmp, sys; sys.exit(0 if filecmp.cmp(sys.argv[1], sys.argv[2], shallow=False) else 'example/sample_output.html is out of date: rebuild it (see README, Development)')" \
+            "${{ runner.temp }}/sample_output.html" example/sample_output.html
 
       - name: Verbatim check on the example
         run: python scripts/check_verbatim.py example/originals example/reports
