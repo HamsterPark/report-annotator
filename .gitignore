@@ -1,4 +1,15 @@
+# Python
 __pycache__/
 *.pyc
+*.egg-info/
+build/
+dist/
+
+# Environments and tool caches
 .venv/
+.pytest_cache/
+.ruff_cache/
+
+# OS noise
 .DS_Store
+Thumbs.db
