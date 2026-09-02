@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: py${{ matrix.python-version }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        include:
+          - os: windows-latest
+            python-version: "3.13"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Lint (ruff)
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Test (pytest)
+        run: pytest
+
+      - name: Build the example digest and compare with the committed one
+        shell: bash
+        run: |
+          python scripts/build_annotated_html.py \
+            --annotated-dir example/reports \
+            --figures-dir example/figures \
+            --figures-captions example/figures/captions.json \
+            --title "Demo — Annotated Report" \
+            --out "${{ runner.temp }}/sample_output.html"
+          cmp "${{ runner.temp }}/sample_output.html" example/sample_output.html
+
+      - name: Verbatim check on the example
+        run: python scripts/check_verbatim.py example/originals example/reports
